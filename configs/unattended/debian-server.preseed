@@ -1,0 +1,49 @@
+### Idioma y teclado
+d-i debian-installer/locale string es_ES.UTF-8
+d-i keyboard-configuration/xkb-keymap select es
+
+### Configuración de red
+d-i netcfg/choose_interface select auto
+d-i netcfg/get_hostname string debian-server
+d-i netcfg/get_domain string virtualcorp.local
+
+### Repositorios
+d-i mirror/country string manual
+d-i mirror/http/hostname string deb.debian.org
+d-i mirror/http/directory string /debian
+d-i mirror/http/proxy string
+
+### Usuarios
+d-i passwd/root-login boolean false
+d-i passwd/make-user boolean true
+d-i passwd/user-fullname string VirtualCorp Administrator
+d-i passwd/username string sysadmin
+
+### Zona horaria
+d-i clock-setup/utc boolean true
+d-i time/zone string Europe/Madrid
+d-i clock-setup/ntp boolean true
+
+### Particionado automático
+d-i partman-auto/method string regular
+d-i partman-auto/choose_recipe select atomic
+d-i partman-partitioning/confirm_write_new_label boolean true
+d-i partman/choose_partition select finish
+d-i partman/confirm boolean true
+d-i partman/confirm_nooverwrite boolean true
+
+### Paquetes
+tasksel tasksel/first multiselect standard, ssh-server
+d-i pkgsel/include string sudo openssh-server ca-certificates curl
+d-i pkgsel/upgrade select none
+
+### Gestor de arranque
+d-i grub-installer/only_debian boolean true
+d-i grub-installer/with_other_os boolean true
+
+### Finalización
+d-i finish-install/reboot_in_progress note
+
+### Configuración SSH automática
+d-i preseed/late_command string cp /cdrom/scripts/configure-ssh.sh /target/root/configure-ssh.sh; cp -r /cdrom/ssh /target/root/ssh-keys; in-target /bin/sh /root/configure-ssh.sh; rm -rf /target/root/ssh-keys /target/root/configure-ssh.sh
+d-i debian-installer/exit/poweroff boolean true

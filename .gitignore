@@ -208,3 +208,25 @@ __pycache__/
 venv/
 .venv/
 
+/artifacts/debian-server.preseed
+
+/artifacts/proxmox-answer.toml
+/artifacts/images/iso/
+
+# VirtualBox
+*.vdi
+*.vmdk
+*.vbox
+*.vbox-prev
+*.sav
+*.iso
+
+# Generated installation files
+/artifacts/*.preseed
+/artifacts/proxmox-answer.toml
+/artifacts/boot-config/
+
+# Credentials
+*.hash
+*.pem
+.env

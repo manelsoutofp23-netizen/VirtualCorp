@@ -40,3 +40,22 @@ ssh-keys:
 
 routeros-box:
 	"$(BOOTSTRAP_DIR)/create_mikrotik_box.sh"
+
+# ACTIVIDAD 2 - DEBIAN
+
+export DEBIAN_VERSION DEBIAN_ISO_FILENAME DEBIAN_ISO_URL ISO_DIR
+export PROXMOX_VERSION PROXMOX_ISO_FILENAME PROXMOX_ISO_URL
+
+.PHONY: download-debian-iso
+
+download-debian-iso:
+	"$(BOOTSTRAP_DIR)/download_debian_iso.sh"
+
+.PHONY: deploy_equipment
+deploy_equipment: create_templates
+	bash infrastructure/bash/deploy_equipment.sh
+	bash infrastructure/bash/deploy_proxmox.sh
+
+.PHONY: create_templates
+create_templates:
+	bash infrastructure/bash/create_templates.sh
