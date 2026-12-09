@@ -1,0 +1,27 @@
+---
+- name: Crear el directori privat de la VPN
+  ansible.builtin.file:
+    path: "{{ wg_artifacts_dir }}"
+    state: directory
+    mode: '0700'
+
+- name: Generar la clau privada del client
+  ansible.builtin.shell: |
+    umask 077
+    wg genkey > "{{ wg_artifacts_dir }}/client.key"
+  args:
+    creates: "{{ wg_artifacts_dir }}/client.key"
+  no_log: true
+
+- name: Derivar la clau pública del client
+  ansible.builtin.shell: |
+    wg pubkey < "{{ wg_artifacts_dir }}/client.key"
+  register: wg_client_public
+  changed_when: false
+  no_log: true
+
+- name: Desar la clau pública
+  ansible.builtin.copy:
+    content: "{{ wg_client_public.stdout }}\n"
+    dest: "{{ wg_artifacts_dir }}/client.pub"
+    mode: '0600'

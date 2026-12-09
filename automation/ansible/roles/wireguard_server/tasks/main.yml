@@ -1,0 +1,48 @@
+---
+- name: Configurar la interfície WireGuard
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/interface wireguard find where name="{{ wg_interface }}"]] = 0) do={ /interface wireguard add name="{{ wg_interface }}" listen-port={{ wg_port }} }'
+  no_log: true
+
+- name: Assignar l'adreça IP del túnel
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/ip address find where address="{{ wg_server_address }}" and interface="{{ wg_interface }}"]] = 0) do={ /ip address add address="{{ wg_server_address }}" interface="{{ wg_interface }}" }'
+
+- name: Registrar el client WireGuard
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/interface wireguard peers find where public-key="{{ hostvars["localhost"]["wg_client_public"].stdout }}"]] = 0) do={ /interface wireguard peers add interface="{{ wg_interface }}" public-key="{{ hostvars["localhost"]["wg_client_public"].stdout }}" allowed-address="{{ wg_client_address }}" comment="VirtualCorp VPN client" }'
+
+- name: Permetre el port UDP de WireGuard
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/ip firewall filter find where comment="VPN-UDP"]] = 0) do={ /ip firewall filter add chain=input action=accept protocol=udp dst-port={{ wg_port }} comment="VPN-UDP" }'
+
+- name: Permetre ping al servidor VPN
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/ip firewall filter find where comment="VPN-PING"]] = 0) do={ /ip firewall filter add chain=input action=accept in-interface="{{ wg_interface }}" protocol=icmp dst-address=10.26.10.1 comment="VPN-PING" }'
+
+- name: Restringir l'accés administratiu al router
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/ip firewall filter find where comment="VPN-INPUT-DROP"]] = 0) do={ /ip firewall filter add chain=input action=drop in-interface="{{ wg_interface }}" comment="VPN-INPUT-DROP" }'
+
+- name: Autoritzar l'accés a la xarxa privada
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/ip firewall filter find where comment="VPN-PRIVATE"]] = 0) do={ /ip firewall filter add chain=forward action=accept in-interface="{{ wg_interface }}" dst-address=10.26.0.128/26 comment="VPN-PRIVATE" }'
+
+- name: Bloquejar l'accés a altres xarxes
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/ip firewall filter find where comment="VPN-FORWARD-DROP"]] = 0) do={ /ip firewall filter add chain=forward action=drop in-interface="{{ wg_interface }}" comment="VPN-FORWARD-DROP" }'
+
+- name: Obtenir la clau pública del servidor
+  community.routeros.command:
+    commands:
+      - ':put [/interface wireguard get [find where name="{{ wg_interface }}"] public-key]'
+  register: wg_server_public
+  changed_when: false

@@ -1,0 +1,43 @@
+---
+- name: Preparar les claus del client
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Generar les claus WireGuard
+      ansible.builtin.include_role:
+        name: wireguard_client
+        tasks_from: keys.yml
+
+- name: Configurar el servidor WireGuard
+  hosts: mikrotik0
+  gather_facts: false
+  roles:
+    - wireguard_server
+
+- name: Configurar el client i el reenviament UDP
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Consultar les regles NAT de VirtualBox
+      ansible.builtin.command:
+        argv:
+          - VBoxManage
+          - showvminfo
+          - mikrotik0
+          - --machinereadable
+      register: vbox_info
+      changed_when: false
+
+    - name: Crear el reenviament UDP
+      ansible.builtin.command:
+        argv:
+          - VBoxManage
+          - controlvm
+          - mikrotik0
+          - natpf1
+          - "wireguard,udp,127.0.0.1,{{ wg_port }},,{{ wg_port }}"
+      when: "'wireguard,udp,127.0.0.1,' not in vbox_info.stdout"
+
+    - name: Generar la configuració del client
+      ansible.builtin.include_role:
+        name: wireguard_client

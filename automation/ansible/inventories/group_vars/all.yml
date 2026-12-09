@@ -1,0 +1,11 @@
+---
+wg_interface: wireguard-vpn
+wg_network: 10.26.10.0/24
+wg_server_address: 10.26.10.1/24
+wg_client_address: 10.26.10.2/32
+wg_port: 51820
+wg_endpoint: "127.0.0.1:51820"
+wg_allowed_ips:
+  - 10.26.10.0/24
+  - 10.26.0.128/26
+wg_artifacts_dir: "{{ playbook_dir }}/../../../artifacts/vpn"

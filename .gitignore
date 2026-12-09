@@ -230,3 +230,4 @@ venv/
 *.hash
 *.pem
 .env
+/artifacts/vpn/

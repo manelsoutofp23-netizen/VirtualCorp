@@ -1,0 +1,16 @@
+---
+- name: Generar el fitxer de configuració del client
+  ansible.builtin.copy:
+    dest: "{{ wg_artifacts_dir }}/vcorp.conf"
+    mode: '0600'
+    content: |
+      [Interface]
+      PrivateKey = {{ lookup('ansible.builtin.file', wg_artifacts_dir + '/client.key') }}
+      Address = {{ wg_client_address }}
+
+      [Peer]
+      PublicKey = {{ hostvars['mikrotik0']['wg_server_public'].stdout[0] | regex_search('[A-Za-z0-9+/]{43}=') }}
+      Endpoint = {{ wg_endpoint }}
+      AllowedIPs = {{ wg_allowed_ips | join(', ') }}
+      PersistentKeepalive = 25
+  no_log: true
